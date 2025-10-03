@@ -18,23 +18,30 @@ import java.time.LocalDateTime
 @Table(name = "transaction_read_views")
 class TransactionReadView(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long = 0,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "account_id", nullable = false)
-    val account: Account,
+    @Column(nullable = false)
+    val accountId: Long = 0,
 
     @Column(nullable = false)
-    val amount: BigDecimal,
+    val accountNumber: String = "",
 
     @Column(nullable = false)
+    val accountHolderName: String = "",
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     val type: TransactionType = TransactionType.DEPOSIT,
 
-    @Column(nullable = false)
-    val description: String,
+    @Column(nullable = false, precision = 19, scale = 2)
+    val amount: BigDecimal = BigDecimal.ZERO,
 
     @Column(nullable = false)
-    val createdAt: LocalDateTime = LocalDateTime.now()
+    val description: String = "",
+
+    @Column(nullable = false)
+    val createdAt: LocalDateTime = LocalDateTime.now(),
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    val balanceAfter: BigDecimal = BigDecimal.ZERO
 )
