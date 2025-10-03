@@ -10,7 +10,7 @@ data class ApiResponse<T> (
     val data : T? = null,
     val err : Error? = null
 ) {
-    // java로 따지면 static 
+    // java로 따지면 static
     companion object {
         fun <T> success(data: T, msg: String = "Success"): ResponseEntity<ApiResponse<T>> {
             return ResponseEntity.ok(ApiResponse(true, msg, data))
@@ -24,6 +24,15 @@ data class ApiResponse<T> (
         ): ResponseEntity<ApiResponse<T>> {
             return ResponseEntity.badRequest().body(
                 ApiResponse(false, msg, null, Error(errCode, details, path)))
+        }
+
+        fun <T> exceptionError(
+            msg: String,
+            errCode: String? = null,
+            details: Any? = null,
+            path: String? = null
+        ): ApiResponse<T> {
+            return ApiResponse(false, msg, null, Error(errCode, details, path))
         }
     }
 }

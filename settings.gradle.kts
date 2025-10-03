@@ -4,6 +4,9 @@ plugins {
 rootProject.name = "multi-module-lecture"
 
 include("bank-api")
+include("bank-domain")
+include("bank-core")
+
 // 플러그인 저장소 세팅 가능..
 //pluginManagement {
 //    plugins {
