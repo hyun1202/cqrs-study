@@ -21,12 +21,24 @@ class EventPublisherImpl(
     private val logger = LoggerFactory.getLogger(EventPublisherImpl::class.java)
 
     override fun publish(event: DomainEvent) {
-        eventPublisher.publishEvent(event)
+        logger.info("publishing event: $event")
+
+        try {
+            eventPublisher.publishEvent(event)
+        } catch (e: Exception) {
+            logger.error("Error publishing event!", e)
+        }
     }
 
     @Async("taskExecutor")
     override fun publishAsync(event: DomainEvent) {
-        eventPublisher.publishEvent(event)
+        logger.info("publishing event: $event")
+
+        try {
+            eventPublisher.publishEvent(event)
+        } catch (e: Exception) {
+            logger.error("Error publishing event!", e)
+        }
     }
 
     override fun publishAll(events: List<DomainEvent>) {
