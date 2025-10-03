@@ -35,6 +35,11 @@ subprojects {
         apply(plugin = "org.jetbrains.kotlin.plugin.jpa")
     }
 
+    // spring 관련된 어노테이션이 붙은 클래스는 자동으로 open 키워드 추가
+    if (name == "bank-event") {
+        apply(plugin = "org.jetbrains.kotlin.plugin.spring")
+    }
+
     the<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension>().apply {
         imports {
             mavenBom("org.springframework.boot:spring-boot-dependencies:3.2.3")
