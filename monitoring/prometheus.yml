@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 3s # 메트릭 데이터 수집 주기
+  evaluation_interval: 3s # 알림 규칙 및 기록 규칙 평가 주기
+
+scrape_configs:
+  - job_name: 'bank-api'
+    metrics_path: '/actuator/prometheus'  # actuator의 prometheus 접속 경로
+    scrape_interval: 5s
+    static_configs: # 수집하고자 하는 대상
+      - targets: ['host.docker.internal:18088']
+    scrape_timeout: 3s # HTTP 요청에 대한 timeout
+
+  - job_name: 'prometheus'
+    static_configs:
+        - targets: ['localhost:9090']

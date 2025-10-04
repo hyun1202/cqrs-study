@@ -26,7 +26,7 @@ class EventPublisherImpl(
 
         try {
             eventPublisher.publishEvent(event)
-            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
+            metrics.incrementEventPublished(event::class.simpleName ?: "Unknown")
         } catch (e: Exception) {
             logger.error("Error publishing event!", e)
         }
@@ -38,7 +38,7 @@ class EventPublisherImpl(
 
         try {
             eventPublisher.publishEvent(event)
-            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
+            metrics.incrementEventPublished(event::class.simpleName ?: "Unknown")
         } catch (e: Exception) {
             logger.error("Error publishing event!", e)
         }
@@ -47,7 +47,7 @@ class EventPublisherImpl(
     override fun publishAll(events: List<DomainEvent>) {
         events.forEach { event ->
             eventPublisher.publishEvent(event)
-            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
+            metrics.incrementEventPublished(event::class.simpleName ?: "Unknown")
         }
     }
 
@@ -55,7 +55,7 @@ class EventPublisherImpl(
     override fun publishAllAsync(events: List<DomainEvent>) {
         events.forEach { event ->
             eventPublisher.publishEvent(event)
-            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
+            metrics.incrementEventPublished(event::class.simpleName ?: "Unknown")
         }
     }
 

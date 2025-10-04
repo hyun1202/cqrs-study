@@ -1,31 +1,21 @@
 package com.lecture.bank.monitoring.metrics
 
-import io.micrometer.core.instrument.Counter
-import io.micrometer.core.instrument.DistributionSummary
-import io.micrometer.core.instrument.MeterRegistry
-import io.micrometer.core.instrument.Timer
+import io.micrometer.core.instrument.*
 import org.springframework.stereotype.Component
 import java.math.BigDecimal
-import java.time.Duration
 import java.util.concurrent.atomic.AtomicLong
+import java.time.Duration
 
 @Component
 class BankMetrics(private val meterRegistry: MeterRegistry) {
-    // 계좌 수
     private val accountGauge = AtomicLong(0)
 
-    // 초기화
     init {
-        meterRegistry.gauge("bank.account.total", accountGauge) {
-            it.get().toDouble()
-        }
+        meterRegistry.gauge("bank.account.total", accountGauge) {it.get().toDouble()}
     }
 
     fun incrementAccountCreated() {
-        Counter.builder("bank.account.created")
-            .description("Number of accounts created")
-            .register(meterRegistry)
-            .increment()
+        Counter.builder("bank.account.created").description("Number of accounts created").register(meterRegistry).increment()
     }
 
     fun updateAccountCount(count: Long) {
@@ -38,6 +28,14 @@ class BankMetrics(private val meterRegistry: MeterRegistry) {
             .tag("type", type)
             .register(meterRegistry)
             .increment()
+    }
+
+    fun recordTransactionAmount(amount: BigDecimal, type: String) {
+        DistributionSummary.builder("bank.transaction.amount")
+            .description("Transaction amounts distribution")
+            .tag("type", type)
+            .register(meterRegistry)
+            .record(amount.toDouble())
     }
 
     fun incrementEventPublished(eventType: String) {
@@ -66,6 +64,14 @@ class BankMetrics(private val meterRegistry: MeterRegistry) {
             .increment()
     }
 
+    fun recordEventProcessingTime(duration: Duration, eventType: String) {
+        Timer.builder("bank.event.processing.time")
+            .description("Event processing time")
+            .tag("type", eventType)
+            .register(meterRegistry)
+            .record(duration)
+    }
+
     fun incrementLockAcquisitionFailure(lockKey: String) {
         Counter.builder("bank.lock.acquisition.failed")
             .description("Number of failed lock acquisitions")
@@ -87,24 +93,6 @@ class BankMetrics(private val meterRegistry: MeterRegistry) {
             .description("API response time")
             .tag("endpoint", endpoint)
             .tag("method", method)
-            .register(meterRegistry)
-            .record(duration)
-    }
-
-    // 거래 금액 모니터링을 위한 DistributionSummary 사용
-    fun recordTransactionAmount(amount: BigDecimal, type: String) {
-        DistributionSummary.builder("bank.transaction.amount")
-            .description("Transaction amounts distribution")
-            .tag("type", type)
-            .register(meterRegistry)
-            .record(amount.toDouble())
-    }
-
-    // 시간 관련 모니터링을 위한 Timer
-    fun recordEventProcessingTime(duration: Duration, eventType: String) {
-        Timer.builder("bank.event.processing.time")
-            .description("Event processing time")
-            .tag("type", eventType)
             .register(meterRegistry)
             .record(duration)
     }
