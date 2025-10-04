@@ -1,7 +1,9 @@
 package com.lecture.bank.domain.dto
 
 import com.lecture.bank.domain.entity.Account
+import com.lecture.bank.domain.entity.AccountReadView
 import com.lecture.bank.domain.entity.Transaction
+import com.lecture.bank.domain.entity.TransactionReadView
 import com.lecture.bank.domain.entity.TransactionType
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -15,6 +17,14 @@ data class AccountView(
     ) {
     companion object {
         fun from(account: Account) = AccountView(
+            id = account.id,
+            accountNumber = account.accountNumber,
+            balance = account.balance,
+            accountHolderName = account.accountHolderName,
+            createdAt = account.createdAt
+        )
+
+        fun fromReadView(account: AccountReadView) = AccountView(
             id = account.id,
             accountNumber = account.accountNumber,
             balance = account.balance,
@@ -45,5 +55,17 @@ data class TransactionView(
             createdAt = transaction.createdAt,
             balanceAfter = transaction.account.balance
         )
+
+        fun fromReadView(transaction: TransactionReadView) = TransactionView(
+            id = transaction.id,
+            accountId = transaction.id,
+            accountNumber = transaction.accountNumber,
+            amount = transaction.amount,
+            type = transaction.type,
+            description = transaction.description,
+            createdAt = transaction.createdAt,
+            balanceAfter = transaction.balanceAfter
+        )
     }
+
 }
