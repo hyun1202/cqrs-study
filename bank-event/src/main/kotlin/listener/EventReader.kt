@@ -124,6 +124,7 @@ class EventReader(
 
                 accountReadViewRepository.save(updatedAccountReadView)
                 logger.info("Account ${account.id} updated")
+
                 val duration = Duration.between(startTime, Instant.now())
                 metrics.recordEventProcessingTime(duration, eventType)
                 metrics.incrementEventProcessed(eventType)
