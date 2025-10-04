@@ -63,9 +63,9 @@ class AccountReadService (
                 }!!
             },
             fallback = { exception ->
-                logger.warn("Get Account Failed", exception)
+                logger.warn("Get Transaction History Failed", exception)
                 ApiResponse.error<List<TransactionView>>(
-                    msg = "Get Account Failed"
+                    msg = "Get Transaction History Failed"
                 )
             }
         )
@@ -80,9 +80,9 @@ class AccountReadService (
                 }!!
             },
             fallback = { exception ->
-                logger.warn("Get Account Failed", exception)
+                logger.warn("Get All Account Failed", exception)
                 ApiResponse.error<List<AccountView>>(
-                    msg = "Get Account Failed"
+                    msg = "Get All Account Failed"
                 )
             }
         )
