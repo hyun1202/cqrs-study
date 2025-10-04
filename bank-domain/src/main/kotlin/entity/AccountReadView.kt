@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "account_read_views")
-class AccountReadView (
+data class AccountReadView (
     @Id
     val id: Long = 0,
 
@@ -27,7 +27,7 @@ class AccountReadView (
     val createdAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(nullable = false)
-    val lastUpdateAt: LocalDateTime = LocalDateTime.now(),
+    val lastUpdatedAt: LocalDateTime = LocalDateTime.now(),
 
     // 읽기 최적화를 위한 추가 필드
     @Column(nullable = false)

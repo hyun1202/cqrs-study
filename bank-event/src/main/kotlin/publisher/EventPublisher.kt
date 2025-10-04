@@ -1,6 +1,7 @@
 package com.lecture.bank.event.publisher
 
 import com.lecture.bank.domain.event.DomainEvent
+import com.lecture.bank.monitoring.metrics.BankMetrics
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.scheduling.annotation.Async
@@ -15,8 +16,8 @@ interface EventPublisher {
 
 @Component
 class EventPublisherImpl(
-    private val eventPublisher: ApplicationEventPublisher
-    // TODO metrics
+    private val eventPublisher: ApplicationEventPublisher,
+    private val metrics: BankMetrics
 ): EventPublisher {
     private val logger = LoggerFactory.getLogger(EventPublisherImpl::class.java)
 
@@ -25,6 +26,7 @@ class EventPublisherImpl(
 
         try {
             eventPublisher.publishEvent(event)
+            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
         } catch (e: Exception) {
             logger.error("Error publishing event!", e)
         }
@@ -36,6 +38,7 @@ class EventPublisherImpl(
 
         try {
             eventPublisher.publishEvent(event)
+            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
         } catch (e: Exception) {
             logger.error("Error publishing event!", e)
         }
@@ -44,6 +47,7 @@ class EventPublisherImpl(
     override fun publishAll(events: List<DomainEvent>) {
         events.forEach { event ->
             eventPublisher.publishEvent(event)
+            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
         }
     }
 
@@ -51,6 +55,7 @@ class EventPublisherImpl(
     override fun publishAllAsync(events: List<DomainEvent>) {
         events.forEach { event ->
             eventPublisher.publishEvent(event)
+            metrics.incrementEventPublished(event::class.simpleName!! ?: "Unknown")
         }
     }
 

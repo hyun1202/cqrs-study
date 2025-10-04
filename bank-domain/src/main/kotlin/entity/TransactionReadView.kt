@@ -16,7 +16,7 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "transaction_read_views")
-class TransactionReadView(
+data class TransactionReadView(
     @Id
     val id: Long = 0,
 

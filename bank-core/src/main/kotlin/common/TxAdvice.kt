@@ -34,5 +34,5 @@ class TxAdvice(
 ) {
     fun <T> run (func: () ->T?) : T? = advice.run(func)
     fun <T> readOnly (func: () ->T?) : T?  = advice.run(func)
-    fun <T> renNew (func: () ->T?) : T? = advice.run(func)
+    fun <T> runNew (func: () ->T?) : T? = advice.run(func)
 }
