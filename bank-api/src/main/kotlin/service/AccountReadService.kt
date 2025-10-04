@@ -6,11 +6,11 @@ import com.lecture.bank.core.common.TxAdvice
 import com.lecture.bank.domain.dto.AccountView
 import com.lecture.bank.domain.dto.TransactionView
 import com.lecture.bank.domain.repository.AccountReadViewRepository
+import com.lecture.bank.domain.repository.TransactionReadViewRepository
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
-import repository.TransactionReadViewRepository
 
 @Service
 class AccountReadService (

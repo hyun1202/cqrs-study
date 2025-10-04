@@ -7,18 +7,20 @@ import com.lecture.bank.domain.event.AccountCreatedEvent
 import com.lecture.bank.domain.event.TransactionCreatedEvent
 import com.lecture.bank.domain.repository.AccountReadViewRepository
 import com.lecture.bank.domain.repository.AccountRepository
+import com.lecture.bank.domain.repository.TransactionReadViewRepository
 import com.lecture.bank.domain.repository.TransactionRepository
 import com.lecture.bank.monitoring.metrics.BankMetrics
 import org.slf4j.LoggerFactory
-import org.springframework.retry.annotation.Backoff
+import org.springframework.context.event.EventListener
 import org.springframework.retry.annotation.Retryable
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
-import repository.TransactionReadViewRepository
+import org.springframework.retry.annotation.Backoff
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
+
 
 @Component
 class EventReader(
@@ -26,15 +28,16 @@ class EventReader(
     private val transactionReadViewRepository: TransactionReadViewRepository,
     private val accountRepository: AccountRepository,
     private val transactionRepository: TransactionRepository,
-    private val metrics: BankMetrics,
+    private val bankMetrics: BankMetrics,
     private val txAdvice: TxAdvice
 ) {
     private val logger = LoggerFactory.getLogger(EventReader::class.java)
 
+    @EventListener
     @Async("taskExecutor")
     @Retryable(value = [Exception::class], maxAttempts = 3, backoff = Backoff(delay = 1000))
-    fun handleAccountCreated(event: AccountCreatedEvent) {
-        // API main -> publish -> RetryProxy -> method -> RetryProxy(1초 대기) -> method
+    fun handleAccountCreated(event : AccountCreatedEvent) {
+        // API Main -> Publish (TaskExcutor) -> RetryProxy  -> Method -> RetryProxy(1초 대기) -> Method
         val startTime = Instant.now()
         val eventType = "AccountCreatedEvent"
 
@@ -63,21 +66,21 @@ class EventReader(
             }
 
             val duration = Duration.between(startTime, Instant.now())
-            metrics.recordEventProcessingTime(duration, eventType)
-            metrics.incrementEventProcessed(eventType)
+            bankMetrics.recordEventProcessingTime(duration, eventType)
+            bankMetrics.incrementEventProcessed(eventType)
         } catch (e: Exception) {
             logger.error("Error occurred while processing $eventType", e)
-            metrics.incrementEventFailed(eventType)
-            // retry를 위함
+            bankMetrics.incrementEventFailed(eventType)
             throw e
         }
     }
 
+    @EventListener
     @Async("taskExecutor")
     @Retryable(value = [Exception::class], maxAttempts = 3, backoff = Backoff(delay = 1000))
-    fun handleTransactionCreated(event: TransactionCreatedEvent) {
+    fun handleTransactionCreated(event : TransactionCreatedEvent) {
         val startTime = Instant.now()
-        val eventType = "AccountCreatedEvent"
+        val eventType = "TransactionCreatedEvent"
 
         logger.info("event received $eventType")
 
@@ -114,26 +117,32 @@ class EventReader(
                     balance = account.balance,
                     lastUpdatedAt = LocalDateTime.now(),
                     transactionCount = accountReadView.transactionCount + 1,
-                    totalDeposits = if (transaction.type.name.contains("DEPOSIT"))
-                        accountReadView.totalDeposits + transaction.amount
-                    else accountReadView.totalDeposits,
-                    totalWithdrawals = if (transaction.type.name.contains("WITHDRAWALS"))
-                        accountReadView.totalWithdrawals + transaction.amount
-                    else accountReadView.totalWithdrawals
+                    totalDeposits = when {
+                        transaction.type.name.contains("DEPOSIT") ->
+                            accountReadView.totalDeposits + transaction.amount
+                        transaction.type.name.contains("TRANSFER") ->
+                            accountReadView.totalDeposits + transaction.amount
+                        else -> accountReadView.totalDeposits
+                    },
+                    totalWithdrawals = when {
+                        transaction.type.name.contains("WITHDRAWAL") ->
+                            accountReadView.totalWithdrawals + transaction.amount
+                        transaction.type.name.contains("TRANSFER")->
+                            accountReadView.totalDeposits + transaction.amount
+                        else -> accountReadView.totalWithdrawals
+                    }
                 )
 
                 accountReadViewRepository.save(updatedAccountReadView)
                 logger.info("Account ${account.id} updated")
-
-                val duration = Duration.between(startTime, Instant.now())
-                metrics.recordEventProcessingTime(duration, eventType)
-                metrics.incrementEventProcessed(eventType)
             }
 
-        } catch (e: Exception) {
+            val duration = Duration.between(startTime, Instant.now())
+            bankMetrics.recordEventProcessingTime(duration, eventType)
+            bankMetrics.incrementEventProcessed(eventType)
+        } catch (e : Exception) {
             logger.error("Error occurred while processing $eventType", e)
-            metrics.incrementEventFailed(eventType)
-            // retry를 위함
+            bankMetrics.incrementEventFailed(eventType)
             throw e
         }
     }

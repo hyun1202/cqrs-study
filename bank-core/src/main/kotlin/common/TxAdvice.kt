@@ -11,28 +11,22 @@ interface TransactionRunner {
 }
 
 @Component
-class TransactionAdvice: TransactionRunner {
+class TransactionAdvice : TransactionRunner {
     @Transactional
-    override fun <T> run(func: () -> T?): T? {
-        TODO("Not yet implemented")
-    }
+    override fun <T> run (func: () -> T?) : T? = func()
 
     @Transactional(readOnly = true)
-    override fun <T> readOnly(func: () -> T?): T? {
-        TODO("Not yet implemented")
-    }
+    override fun <T> readOnly (func: () -> T?) : T? = func()
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    override fun <T> runNew(func: () -> T?): T? {
-        TODO("Not yet implemented")
-    }
+    override fun <T> runNew (func: () -> T?) : T? = func()
 }
 
 @Component
 class TxAdvice(
     private val advice: TransactionAdvice
 ) {
-    fun <T> run (func: () ->T?) : T? = advice.run(func)
-    fun <T> readOnly (func: () ->T?) : T?  = advice.run(func)
-    fun <T> runNew (func: () ->T?) : T? = advice.run(func)
+    fun <T> run (func: () -> T?) : T? = advice.run(func)
+    fun <T> readOnly (func: () -> T?) : T?  = advice.run(func)
+    fun <T> runNew (func: () -> T?) : T? = advice.run(func)
 }

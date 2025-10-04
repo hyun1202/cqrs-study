@@ -1,0 +1,32 @@
+### create account1
+POST localhost:18088/api/v1/write
+Content-Type: application/json
+
+{
+  "name": "test1",
+  "initialBalance": 10000
+}
+> {%
+    client.global.set("test1AccountNumber", response.body.data.accountNumber)
+%}
+
+### create account2
+POST localhost:18088/api/v1/write
+Content-Type: application/json
+
+{
+  "name": "test2",
+  "initialBalance": 10000
+}
+
+> {%
+    client.global.set("test2AccountNumber", response.body.data.accountNumber)
+%}
+
+
+### get all account
+GET localhost:18088/api/v1/read/all
+Content-Type: application/json
+
+### transfer
+POST localhost:18088/api/v1/write/transfer?fromAccountNumber={{test1AccountNumber}}&toAccountNumber={{test2AccountNumber}}&amount=100

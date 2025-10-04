@@ -93,20 +93,26 @@ class AccountWriteService(
         )!!
     }
 
-    private fun transferInternal(fromAccount: String, toAccount: String, amount: BigDecimal): ResponseEntity<ApiResponse<String>> {
-        return txAdvice.run {
+    private fun transferInternal(
+        fromAccount: String,
+        toAccount: String,
+        amount: BigDecimal
+    ): ResponseEntity<ApiResponse<String>> {
+        val transactionResult = txAdvice.run {
             val fromAcct = accountRepository.findByAccountNumber(fromAccount)
+
             if (fromAcct == null) {
-                return@run ApiResponse.error("From Account Not Found")
+                return@run null to "From Account not found"
             }
 
             if (fromAcct.balance < amount) {
-                return@run ApiResponse.error("From Account Balance limit")
+                return@run  null to "From Account Balance limit"
             }
 
             val toAcct = accountRepository.findByAccountNumber(toAccount)
+
             if (toAcct == null) {
-                return@run ApiResponse.error("To Account Not Found")
+                return@run null to "To Account not found"
             }
 
             fromAcct.balance = fromAcct.balance.subtract(amount)
@@ -122,20 +128,7 @@ class AccountWriteService(
                 description = "Transfer From"
             )
 
-            val savedFromTransaction = transactionRepository.save(fromTransaction)
-
-            metrics.incrementTransaction("TRANSFER")
-
-            eventPublisher.publishAsync(
-                TransactionCreatedEvent(
-                    transactionId = savedFromTransaction.id,
-                    accountId = savedFromAccount.id,
-                    type = TransactionType.TRANSFER,
-                    description = "Transaction Created",
-                    amount = amount,
-                    balanceAfter = savedFromAccount.balance
-                )
-            )
+            val fromSavedTransaction = transactionRepository.save(fromTransaction)
 
             val toTransaction = Transaction(
                 account = toAcct,
@@ -144,25 +137,40 @@ class AccountWriteService(
                 description = "Transfer To"
             )
 
-            val savedToTransaction = transactionRepository.save(fromTransaction)
+            val savedToTransaction = transactionRepository.save(toTransaction)
 
             metrics.incrementTransaction("TRANSFER")
+            metrics.incrementTransaction("TRANSFER")
 
+            return@run Pair(
+                listOf(
+                    Pair(fromSavedTransaction, savedFromAccount),
+                    Pair(savedToTransaction, savedToAccount)
+                ),
+                null
+            )
+        }!!
+
+        if (transactionResult.first == null) {
+            return ApiResponse.error(transactionResult.second!!)
+        }
+
+        transactionResult.first!!.forEach { (savedTransaction, savedAccount) ->
             eventPublisher.publishAsync(
                 TransactionCreatedEvent(
-                    transactionId = savedToTransaction.id,
-                    accountId = savedToAccount.id,
+                    transactionId = savedTransaction.id,
+                    accountId = savedAccount.id,
                     type = TransactionType.TRANSFER,
                     description = "Transaction Created",
                     amount = amount,
-                    balanceAfter = savedFromAccount.balance
+                    balanceAfter = savedAccount.balance,
                 )
             )
+        }
 
-            return@run ApiResponse.success<String>(
-                data = "Transfer Completed",
-                msg = "Transfer Completed"
-            )
-        }!!
+        return ApiResponse.success<String>(
+            data = "Transfer Completed",
+            msg = "Transfer Completed"
+        )
     }
 }

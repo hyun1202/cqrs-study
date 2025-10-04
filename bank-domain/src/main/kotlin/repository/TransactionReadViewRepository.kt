@@ -1,4 +1,4 @@
-package repository
+package com.lecture.bank.domain.repository
 
 import com.lecture.bank.domain.entity.TransactionReadView
 import com.lecture.bank.domain.entity.TransactionType
